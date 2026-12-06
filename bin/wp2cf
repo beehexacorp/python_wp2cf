@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""wp2cf command line entry point (Python edition): dispatches to skills/python_wp2cf/scripts/*."""
+import os, subprocess, sys
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPTS = os.path.join(ROOT, 'skills', 'python_wp2cf', 'scripts')
+PY_STEPS = {'survey': 'survey.py', 'export': 'export.py', 'scaffold': 'scaffold.py', 'build': 'build.py',
+            'verify': 'verify.py', 'compare': 'compare.py', 'summary': 'summary.py'}
+SH_STEPS = {'migrate': 'run.sh', 'deploy': 'deploy.sh'}
+VERSION = '0.1.0'
+# the repo's own virtualenv (selectolax, Pillow) when there is one, else the interpreter running this file
+venv = os.path.join(ROOT, '.venv', 'bin', 'python')
+PY = os.environ.get('WP2CF_PYTHON') or (venv if os.access(venv, os.X_OK) else sys.executable)
+
+args = sys.argv[1:]
+cmd = args.pop(0) if args else 'help'
+if cmd in ('--version', 'version'):
+    print(f'wp2cf {VERSION} (python_wp2cf)')
+    sys.exit(0)
+if cmd in PY_STEPS:
+    # same config file as run.sh / deploy.sh (they source it themselves): load it for the Python steps too, so
+    # WP2CF_CHROME, WP2CF_PREVIEW_ZONE etc. also apply when a step is run on its own
+    conf = os.environ.get('WP2CF_CONFIG') or os.path.expanduser('~/.config/wp2cf/env')
+    if os.path.isfile(conf):
+        r = subprocess.run(['bash', '-c', 'set -a; . "$1" >/dev/null 2>&1; env -0', '_', conf], capture_output=True, text=True)
+        for kv in r.stdout.split('\0'):
+            k, sep, v = kv.partition('=')
+            if sep and (k.startswith('WP2CF_') or k.startswith('CLOUDFLARE_') or k == 'PUBLIC_PREVIEW') and os.environ.get(k) != v:
+                os.environ[k] = v
+    argv = [PY, os.path.join(SCRIPTS, PY_STEPS[cmd]), *args]
+elif cmd in SH_STEPS:
+    os.environ.setdefault('WP2CF_PYTHON', PY)
+    argv = ['bash', os.path.join(SCRIPTS, SH_STEPS[cmd]), *args]
+else:
+    sys.stderr.write('''wp2cf: migrate a public WordPress site to a static site on Cloudflare Workers (Python edition)
+
+Usage: wp2cf <command> [args]
+  migrate <url> [workspace] [--full]   whole pipeline (sample of 3 pages unless --full)
+  survey <url> --out <ws>              WordPress check + inspect the site (exit 3: not WordPress)
+  export --out <ws>                    REST + crawl, download assets
+  scaffold --out <ws>                  wrangler.jsonc, _redirects, _headers
+  build --out <ws> [--preview]         write dist/
+  verify --out <ws>                    URL coverage, broken links
+  compare --out <ws> --target <url>    visual diff old vs new
+  deploy <ws> preview|production       deploy with wrangler
+  summary <ws>                         JSON summary of a run
+  --version                            print the version
+
+''')
+    sys.exit(0 if cmd == 'help' else 2)
+sys.exit(subprocess.run(argv).returncode)
