@@ -49,7 +49,7 @@ python_wp2cf is a line-by-line port of php_wp2cf (by way of nodejs_wp2cf), not o
 | Package | Needed | Why |
 | :-- | :-- | :-- |
 | `selectolax` | yes | The standard library has no HTML5 parser (`html.parser` does not build a spec DOM). selectolax wraps Lexbor, the same parser PHP's `Dom\HTMLDocument` uses, so pages parse exactly as in the PHP edition, with CSS selectors built in. |
-| `Pillow` | optional | Fast pixel diff for the visual compare. Without it a small standard-library PNG codec (`lib/png.py`) gives the same numbers, about 40% slower on a small sample. |
+| `Pillow` | optional | Fast pixel diff for the visual compare. Without it a small standard-library PNG codec (`lib/png.py`) gives the same numbers: about 40% slower on the small test pages, much slower on long pages with many differences. |
 
 The HTML serializer is our own (`lib/dom.py`), so attribute and text escaping match PHP's output exactly.
 
