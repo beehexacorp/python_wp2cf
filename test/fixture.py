@@ -87,7 +87,7 @@ class Site(BaseHTTPRequestHandler):
             title, style, copy = pages[path]
             if query.get("paged") == ["2"]:
                 copy = "Page two of the archive."
-            paging = '<a href="?paged=2">Next page</a>' if path == "/category/news/" and "paged" not in query and options.pagination else ""
+            paging = '<a href="?paged=2">Next page</a>' if (path == "/category/news/" or (options.rich and path == "/b%C3%A0i-vi%E1%BA%BFt/")) and "paged" not in query and options.pagination else ""
             body = f'''<!doctype html><html lang="en"><head><title>{title}</title>
 <meta name="generator" content="WordPress 6.9">
 <link rel="https://api.w.org/" href="{origin}/wp-json/">
