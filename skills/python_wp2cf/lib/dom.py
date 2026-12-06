@@ -43,8 +43,11 @@ def qs(n, sel: str):
 
 
 def matches(el, sel: str) -> bool:
+    """Element.matches(): does el itself match? (selectolax's css_matches also looks at descendants)"""
+    scope = el.parent if el.parent is not None else el
     try:
-        return bool(el.css_matches(sel))
+        mid = el.mem_id
+        return any(x.mem_id == mid for x in scope.css(sel))
     except Exception:
         return False
 
