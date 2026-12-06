@@ -85,6 +85,8 @@ def _php_arrays(v):
         return {k: _php_arrays(x) for k, x in v.items()} if v else []
     if isinstance(v, (list, tuple)):
         return [_php_arrays(x) for x in v]
+    if isinstance(v, float) and v.is_integer() and abs(v) < 1e15:
+        return int(v)  # PHP json_encode writes 100.0 as 100
     return v
 
 
