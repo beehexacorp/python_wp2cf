@@ -138,7 +138,8 @@ The tests run this edition and php_wp2cf (expected at `../php_wp2cf`, or set `PH
 ```bash
 bash test/build-parity.sh [workspace]   # both static generators on one exported workspace: dist/ must match
 bash test/export-parity.sh <workspace>  # export (from saved raw HTML) + scaffold + build on copies of a real
-                                        # workspace: content/, public/, dist/ must match (no live-site drift)
+                                        # workspace: content/, public/, dist/ must match (no live-site drift);
+                                        # fully offline: HTTP goes to a closed local proxy port, saved public/ reused
 bash test/pipeline-parity.sh            # whole pipeline, full + sample, on a local WordPress-shaped fixture:
                                         # content/, public/, dist/ must match; prints coverage + visual diff
 bash test/full-smoke.sh                 # query aliases, recursive CSS assets, non-WordPress site → exit 3

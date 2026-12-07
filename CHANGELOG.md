@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `test/export-parity.sh` is fully offline: all HTTP goes to a closed local proxy port and the saved `public/` is reused, so it never contacts the site the workspace came from.
+
 ## 0.1.0 (early)
 
 - First release: the php_wp2cf 0.1.3 pipeline (with its unreleased fixes up to 2026-12-06: WordPress check with
